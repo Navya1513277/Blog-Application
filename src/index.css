@@ -1,0 +1,219 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #f2f4f8;
+  font-family: Arial, sans-serif;
+}
+
+/* PUBLIC NAVBAR FULL WIDTH */
+.public-navbar {
+  width: 100%;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border-bottom: 1px solid #eee;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.public-navbar .logo {
+  font-size: 22px;
+  font-weight: 700;
+  color: #333;
+  cursor: pointer;
+}
+.public-navbar nav {
+  display: flex;
+  gap: 30px;
+}
+.public-navbar nav span {
+  color: #555;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.public-navbar nav span:hover {
+  color: #5b4df7;
+}
+
+/* PAGES KUDA FULL WIDTH */
+.home-wrapper, .dashboard-wrapper {
+  width: 100%;
+  padding: 40px;
+  min-height: calc(100vh - 70px);
+} 
+
+/* HOME PAGE - FULL WIDTH */
+.home-wrapper {
+  width: 100%;
+  margin: 0;
+  padding: 40px;
+  background: white;
+  min-height: calc(100vh - 70px);
+}
+
+.home-title {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 600;
+  color: #444;
+  margin: 0 0 30px 0;
+}
+
+/* 3 COLUMN GRID CARDS */
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+/* DASHBOARD - FULL WIDTH, SIDEBAR TEESAM */
+.dashboard-wrapper {
+  width: 100%;
+  padding: 40px;
+  background: #f4f6f9;
+  min-height: calc(100vh - 70px);
+}
+
+/* CREATE BLOG PAGE - CENTER BUT FULL WIDTH BG */
+.create-container {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+/* LOGIN / REGISTER CARD - SPACE ADD CHESAM */
+.form-container {
+  max-width: 500px; 
+  margin: 80px auto; 
+  padding: 40px 35px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  text-align: center;
+  display: flex; 
+  flex-direction: column;
+  gap: 22px; 
+}
+
+.form-container h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 5px;
+  position: relative; 
+}
+
+.form-container h2::after {
+  display: none; 
+}
+
+/* INPUT GROUP FOR SPACE */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 8px; 
+}
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #444;
+}
+
+
+.form-container input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 15px;
+  outline: none;
+  transition: border 0.3s;
+}
+.form-container input:focus {
+  border-color: #7b68ee;
+}
+
+.btn-register { 
+  background: #7b68ee;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+.btn-register:hover {
+  background: #5b4df7;
+}
+
+
+.btn-login { 
+  background: #7b68ee;
+  color: white;
+  padding: 12px 25px; 
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  flex: 1; 
+}
+.btn-login:hover {
+  background: #5b4df7;
+}
+
+/* LOGIN PAGE BOTTOM  */
+.login-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px; 
+  margin-top: 10px;
+}
+.signup-link {
+  color: #7b68ee;
+  text-decoration: none;
+  font-weight: 600; 
+  font-size: 15px;
+  white-space: nowrap; 
+}
+.signup-link:hover {
+  text-decoration: underline;
+}
+.forgot-link {
+  text-align: left;
+  font-size: 14px;
+  color: #7b68ee;
+  text-decoration: none;
+  margin-top: -5px;
+}
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* REGISTER PAGE BOTTOM LINK */
+.link-bottom {
+  font-size: 14px;
+  color: #555;
+  margin-top: 10px;
+}
+.link-bottom a {
+  color: #7b68ee;
+  font-weight: 600;
+  text-decoration: none;
+}
+.link-bottom a:hover {
+  text-decoration: underline;
+}
