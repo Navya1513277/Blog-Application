@@ -1,68 +1,184 @@
 import {
-  ResponsiveContainer,
+  useEffect,
+  useState,
+} from "react";
+
+import {
   BarChart,
   Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
+  ResponsiveContainer,
+  Cell,
 } from "recharts";
 
-const data = [
-  { month: "Jan", views: 120 },
-  { month: "Feb", views: 180 },
-  { month: "Mar", views: 240 },
-  { month: "Apr", views: 310 },
-  { month: "May", views: 420 },
-  { month: "Jun", views: 380 },
-  { month: "Jul", views: 520 },
-  { month: "Aug", views: 650 },
-];
+import {
+  getBlogs,
+  getCurrentUser,
+} from "../services/api";
 
-function BlogOverview() {
+export default function BlogOverview() {
+  const [blogs, setBlogs] =
+    useState([]);
+
+  const user = getCurrentUser();
+
+  useEffect(() => {
+    const allBlogs = getBlogs();
+
+    setBlogs(
+      allBlogs.filter(
+        (blog) =>
+          blog.authorId === user?.id
+      )
+    );
+  }, []);
+
+  const chartData = blogs.map(
+    (blog) => ({
+      name:
+        blog.title.length > 14
+          ? blog.title.substring(0, 14) +
+            "..."
+          : blog.title,
+      views: blog.views || 0,
+    })
+  );
+
+  const colors = [
+    "#eab308",
+    "#ef4444",
+    "#2563eb",
+    "#16a34a",
+  ];
+
+  const totalViews = blogs.reduce(
+    (sum, blog) =>
+      sum + (blog.views || 0),
+    0
+  );
+
+  const totalLikes = blogs.reduce(
+    (sum, blog) =>
+      sum + (blog.likes || 0),
+    0
+  );
+
   return (
-    <div>
-      <div className="mb-8">
-        <p className="text-sm font-semibold text-purple-600">
-          ANALYTICS
-        </p>
+    <div className="min-h-full bg-page px-5 py-8 sm:px-8 lg:px-10">
 
-        <h1 className="text-3xl font-bold">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-slate-800">
           Blog Overview
         </h1>
 
-        <p className="mt-1 text-gray-500">
-          Track how your blog is performing.
+        <p className="mt-1 text-slate-500">
+          View your blog performance and statistics.
         </p>
       </div>
 
-      <div className="rounded-3xl bg-white p-5 shadow-sm md:p-8">
-        <h2 className="mb-6 text-xl font-bold">
-          Blog Views Per Month
+      {/* Stats */}
+      <div className="mb-8 grid gap-5 sm:grid-cols-3">
+
+        <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <p className="text-sm text-slate-500">
+            Total Blogs
+          </p>
+
+          <p className="mt-2 text-3xl font-bold text-blue-600">
+            {blogs.length}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <p className="text-sm text-slate-500">
+            Total Views
+          </p>
+
+          <p className="mt-2 text-3xl font-bold text-green-600">
+            {totalViews}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <p className="text-sm text-slate-500">
+            Total Likes
+          </p>
+
+          <p className="mt-2 text-3xl font-bold text-red-500">
+            {totalLikes}
+          </p>
+        </div>
+
+      </div>
+
+      {/* Chart */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+
+        <h2 className="mb-6 text-xl font-bold text-slate-800">
+          Blog Views
         </h2>
 
-        <div className="h-[450px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" />
+        {chartData.length === 0 ? (
+          <div className="flex h-80 items-center justify-center text-slate-400">
+            No blog data available yet.
+          </div>
+        ) : (
+          <div className="h-80 w-full">
 
-              <XAxis dataKey="month" />
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+            >
+              <BarChart
+                data={chartData}
+                margin={{
+                  top: 10,
+                  right: 20,
+                  left: 0,
+                  bottom: 10,
+                }}
+              >
 
-              <YAxis />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                />
 
-              <Tooltip />
+                <XAxis dataKey="name" />
 
-              <Bar
-                dataKey="views"
-                fill="#6366f1"
-                radius={[8, 8, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+                <YAxis allowDecimals={false} />
+
+                <Tooltip />
+
+                <Bar
+                  dataKey="views"
+                  radius={[6, 6, 0, 0]}
+                >
+                  {chartData.map(
+                    (_, index) => (
+                      <Cell
+                        key={index}
+                        fill={
+                          colors[
+                            index %
+                              colors.length
+                          ]
+                        }
+                      />
+                    )
+                  )}
+                </Bar>
+
+              </BarChart>
+            </ResponsiveContainer>
+
+          </div>
+        )}
+
       </div>
+
     </div>
   );
 }
-
-export default BlogOverview;

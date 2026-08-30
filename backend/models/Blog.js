@@ -6,6 +6,7 @@ const blogSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 150,
     },
 
     content: {

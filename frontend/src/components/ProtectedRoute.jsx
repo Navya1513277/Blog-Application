@@ -1,13 +1,26 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
-function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("token");
+import { getCurrentUser } from "../services/api";
 
-  if (!token) {
-    return <Navigate to="/login" replace />;
+export default function ProtectedRoute({
+  children,
+}) {
+  const location = useLocation();
+  const user = getCurrentUser();
+
+  if (!user) {
+    return (
+      <Navigate
+        to="/login"
+        state={{
+          from: location.pathname,
+          message:
+            "Please login to continue",
+        }}
+        replace
+      />
+    );
   }
 
   return children;
 }
-
-export default ProtectedRoute;

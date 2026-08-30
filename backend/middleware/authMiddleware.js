@@ -1,30 +1,41 @@
 const jwt = require("jsonwebtoken");
 
-const protect = (req, res, next) => {
+const authMiddleware = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader) {
       return res.status(401).json({
-        message: "Authentication required",
+        success: false,
+        message: "Authorization token is required",
       });
     }
 
-    const token = authHeader.split(" ")[1];
+    const token = authHeader.startsWith("Bearer ")
+      ? authHeader.split(" ")[1]
+      : authHeader;
+
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authorization token",
+      });
+    }
 
     const decoded = jwt.verify(
       token,
       process.env.JWT_SECRET
     );
 
-    req.userId = decoded.id;
+    req.user = decoded;
 
     next();
   } catch (error) {
     return res.status(401).json({
+      success: false,
       message: "Invalid or expired token",
     });
   }
 };
 
-module.exports = protect;
+module.exports = authMiddleware;

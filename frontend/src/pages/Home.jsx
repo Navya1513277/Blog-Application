@@ -1,75 +1,129 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles } from "lucide-react";
-import api from "../services/api";
+
+import Navbar from "../components/Navbar";
 import BlogCard from "../components/BlogCard";
 
-function Home() {
+import {
+  getBlogs,
+  getCurrentUser,
+} from "../services/api";
+
+export default function Home() {
   const [blogs, setBlogs] = useState([]);
 
+  const loadBlogs = () => {
+    setBlogs(getBlogs());
+  };
+
   useEffect(() => {
-    const fetchBlogs = async () => {
-      try {
-        const response = await api.get("/blogs");
-        setBlogs(response.data);
-      } catch (error) {
-        console.error("Unable to load blogs:", error);
-      }
+    loadBlogs();
+
+    const updateBlogs = () => {
+      loadBlogs();
     };
 
-    fetchBlogs();
+    window.addEventListener(
+      "blogsChanged",
+      updateBlogs
+    );
+
+    return () => {
+      window.removeEventListener(
+        "blogsChanged",
+        updateBlogs
+      );
+    };
   }, []);
 
+  const user = getCurrentUser();
+
   return (
-    <div>
-      <section className="bg-gradient-to-br from-blue-700 via-indigo-700 to-purple-800 px-6 py-20 text-white">
-        <div className="mx-auto max-w-5xl text-center">
-          <div className="mb-5 flex justify-center">
-            <span className="flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm backdrop-blur">
-              <Sparkles size={16} />
-              Share your thoughts
-            </span>
+    <>
+      <Navbar />
+
+      <main className="min-h-screen bg-page">
+
+        {/* Hero */}
+        <section className="bg-gradient-to-r from-purple-700 via-blue-700 to-blue-600 px-5 py-20 text-white">
+
+          <div className="mx-auto max-w-4xl text-center">
+
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
+              Welcome to My Blog
+            </h1>
+
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-blue-50 sm:text-lg">
+              Discover interesting stories, ideas,
+              experiences and knowledge shared by
+              our blogging community.
+            </p>
+
+            <Link
+              to={
+                user
+                  ? "/create-blog"
+                  : "/login"
+              }
+              state={
+                !user
+                  ? {
+                      from: "/create-blog",
+                      message:
+                        "Please login to create a blog",
+                    }
+                  : undefined
+              }
+              className="mt-8 inline-block rounded-lg bg-white px-7 py-3 font-bold text-blue-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50"
+            >
+              Create New Blog
+            </Link>
+
           </div>
 
-          <h1 className="text-4xl font-extrabold md:text-6xl">
-            Welcome to{" "}
-            <span className="text-blue-200">My Blog</span>
-          </h1>
+        </section>
 
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-blue-100">
-            A simple and beautiful place to write, share and discover
-            interesting ideas.
-          </p>
+        {/* Blogs */}
+        <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-8">
 
-          <Link
-            to="/create"
-            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-purple-700 shadow-lg transition hover:scale-105"
-          >
-            Create New Blog
-            <ArrowRight size={18} />
-          </Link>
-        </div>
-      </section>
+          <div className="mb-8">
 
-      <section className="mx-auto max-w-7xl px-6 py-12">
-        <h2 className="mb-7 text-2xl font-bold">
-          All Blog Posts
-        </h2>
+            <h2 className="text-2xl font-bold text-slate-800 sm:text-3xl">
+              All Blog Posts
+            </h2>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {blogs.map((blog) => (
-            <BlogCard key={blog._id} blog={blog} />
-          ))}
-        </div>
+            <p className="mt-2 text-slate-500">
+              Explore stories published by our community.
+            </p>
 
-        {blogs.length === 0 && (
-          <p className="text-gray-500">
-            No blogs available yet.
-          </p>
-        )}
-      </section>
-    </div>
+          </div>
+
+          {blogs.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+
+              <h3 className="text-xl font-bold text-slate-700">
+                No blogs published yet
+              </h3>
+
+              <p className="mt-2 text-slate-500">
+                Be the first person to publish a blog.
+              </p>
+
+            </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {blogs.map((blog) => (
+                <BlogCard
+                  key={blog.id}
+                  blog={blog}
+                />
+              ))}
+            </div>
+          )}
+
+        </section>
+
+      </main>
+    </>
   );
 }
-
-export default Home;

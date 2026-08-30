@@ -1,93 +1,229 @@
-import { useNavigate } from "react-router-dom";
-import { User, Mail, LogOut } from "lucide-react";
+import {
+  useEffect,
+  useState,
+} from "react";
 
-function UserProfile() {
+import {
+  UserCircle,
+  Camera,
+  Save,
+} from "lucide-react";
+
+import {
+  useNavigate,
+} from "react-router-dom";
+
+import toast from "react-hot-toast";
+
+import Navbar from "../components/Navbar";
+
+import {
+  getCurrentUser,
+  getUsers,
+  saveUsers,
+  setCurrentUser,
+  logoutUser,
+} from "../services/api";
+
+export default function UserProfile() {
   const navigate = useNavigate();
 
-  const user = JSON.parse(
-    localStorage.getItem("user") || "{}"
+  const currentUser =
+    getCurrentUser();
+
+  const [name, setName] = useState(
+    currentUser?.name || ""
   );
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+  const [email, setEmail] = useState(
+    currentUser?.email || ""
+  );
 
-    navigate("/login");
+  const [bio, setBio] = useState(
+    currentUser?.bio || ""
+  );
+
+  const [profileImage, setProfileImage] =
+    useState(
+      currentUser?.profileImage || ""
+    );
+
+  useEffect(() => {
+    if (!currentUser) {
+      navigate("/login");
+    }
+  }, []);
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      setProfileImage(reader.result);
+    };
+
+    reader.readAsDataURL(file);
   };
 
+  const handleSave = (e) => {
+    e.preventDefault();
+
+    const users = getUsers();
+
+    const updatedUser = {
+      ...currentUser,
+      name: name.trim(),
+      email: email.trim(),
+      bio,
+      profileImage,
+    };
+
+    const updatedUsers =
+      users.map((user) =>
+        user.id === currentUser.id
+          ? updatedUser
+          : user
+      );
+
+    saveUsers(updatedUsers);
+    setCurrentUser(updatedUser);
+
+    toast.success(
+      "Profile updated successfully!"
+    );
+  };
+
+  const handleLogout = () => {
+    logoutUser();
+    navigate("/");
+  };
+
+  if (!currentUser) {
+    return null;
+  }
+
   return (
-    <div>
-      <div className="mb-8">
-        <p className="text-sm font-semibold text-purple-600">
-          ACCOUNT
-        </p>
+    <>
+      <Navbar />
 
-        <h1 className="text-3xl font-bold">
-          User Profile
-        </h1>
-      </div>
+      <main className="min-h-[calc(100vh-64px)] bg-page px-5 py-10">
 
-      <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-white shadow-sm">
-        
-        <div className="h-32 bg-gradient-to-r from-blue-600 to-purple-700" />
+        <div className="mx-auto max-w-3xl">
 
-        <div className="-mt-14 px-6 pb-8 md:px-10">
-          <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-blue-500 to-purple-600 text-4xl font-bold text-white shadow-lg">
-            {user.username?.charAt(0)?.toUpperCase() || "U"}
-          </div>
+          <h1 className="mb-7 text-3xl font-bold text-slate-800">
+            User Profile
+          </h1>
 
-          <h2 className="mt-5 text-2xl font-bold">
-            {user.username || "User"}
-          </h2>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
 
-          <div className="mt-6 space-y-5">
-            <div className="flex items-center gap-4 rounded-xl bg-gray-50 p-4">
-              <User className="text-purple-600" />
-              <div>
-                <p className="text-xs text-gray-500">
-                  Name
-                </p>
-                <p className="font-medium">
-                  {user.username || "User"}
-                </p>
-              </div>
+            {/* Profile Image */}
+            <div className="mb-8 flex justify-center">
+
+              <label className="relative cursor-pointer">
+
+                <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-blue-600 ring-4 ring-blue-100">
+
+                  {profileImage ? (
+                    <img
+                      src={profileImage}
+                      alt="Profile"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <UserCircle size={65} />
+                  )}
+
+                </div>
+
+                <div className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white shadow-md">
+                  <Camera size={17} />
+                </div>
+
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+
+              </label>
+
             </div>
 
-            <div className="flex items-center gap-4 rounded-xl bg-gray-50 p-4">
-              <Mail className="text-purple-600" />
-              <div>
-                <p className="text-xs text-gray-500">
-                  Email
-                </p>
-                <p className="font-medium">
-                  {user.email || "Not available"}
-                </p>
-              </div>
-            </div>
+            <form onSubmit={handleSave}>
 
-            <div className="rounded-xl bg-gray-50 p-4">
-              <p className="text-xs text-gray-500">
+              <label className="form-label">
+                Username
+              </label>
+
+              <input
+                value={name}
+                onChange={(e) =>
+                  setName(e.target.value)
+                }
+                className="form-input mb-5"
+                required
+              />
+
+              <label className="form-label">
+                Email
+              </label>
+
+              <input
+                type="email"
+                value={email}
+                onChange={(e) =>
+                  setEmail(e.target.value)
+                }
+                className="form-input mb-5"
+                required
+              />
+
+              <label className="form-label">
                 Bio
-              </p>
+              </label>
 
-              <p className="mt-2 text-gray-700">
-                Passionate blogger who enjoys sharing
-                ideas, technology and experiences.
-              </p>
-            </div>
+              <textarea
+                value={bio}
+                onChange={(e) =>
+                  setBio(e.target.value)
+                }
+                className="form-textarea min-h-[130px]"
+                placeholder="Tell something about yourself..."
+              />
+
+              <div className="mt-6 flex flex-wrap gap-3">
+
+                <button
+                  type="submit"
+                  className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700"
+                >
+                  <Save size={18} />
+                  Save Profile
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-lg bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700"
+                >
+                  Logout
+                </button>
+
+              </div>
+
+            </form>
+
           </div>
 
-          <button
-            onClick={logout}
-            className="mt-8 flex items-center justify-center gap-2 rounded-xl bg-red-500 px-6 py-3 font-semibold text-white hover:bg-red-600"
-          >
-            <LogOut size={18} />
-            Logout
-          </button>
         </div>
-      </div>
-    </div>
+
+      </main>
+    </>
   );
 }
-
-export default UserProfile;

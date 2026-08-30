@@ -1,70 +1,92 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
 const dotenv = require("dotenv");
+const bcrypt = require("bcryptjs");
 
 const User = require("../models/User");
 const Blog = require("../models/Blog");
 
-dotenv.config();
+dotenv.config({
+  path: require("path").join(
+    __dirname,
+    "../.env"
+  ),
+});
 
 const seedData = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
+    if (!process.env.MONGO_URI) {
+      throw new Error(
+        "MONGO_URI is missing from .env"
+      );
+    }
+
+    await mongoose.connect(
+      process.env.MONGO_URI
+    );
 
     console.log("MongoDB connected");
 
-    await User.deleteMany({});
     await Blog.deleteMany({});
+    await User.deleteMany({});
 
     const password = await bcrypt.hash(
-      "password123",
+      "123456",
       10
     );
 
-    const user = await User.create({
-      username: "Navya",
-      email: "navya@example.com",
-      password,
-    });
-
-    await Blog.insertMany([
+    const users = await User.insertMany([
       {
-        title: "Getting Started with Node.js",
-        content:
-          "Node.js is a JavaScript runtime that allows us to build fast and scalable backend applications.",
-        author: user._id,
-        views: 320,
-        likes: 28,
+        username: "Navya",
+        email: "navya@gmail.com",
+        password,
+        bio: "Passionate blogger and developer.",
       },
-
       {
-        title: "Why REST APIs Are Important",
-        content:
-          "REST APIs allow frontend applications to communicate with backend services in a simple and reliable way.",
-        author: user._id,
-        views: 450,
-        likes: 35,
-      },
-
-      {
-        title: "Express.js for Beginners",
-        content:
-          "Express.js is a lightweight Node.js framework that makes building APIs easier.",
-        author: user._id,
-        views: 180,
-        likes: 15,
+        username: "Rahul",
+        email: "rahul@gmail.com",
+        password,
+        bio: "Technology enthusiast.",
       },
     ]);
 
-    console.log("Demo data inserted successfully");
+    await Blog.insertMany([
+      {
+        title: "Getting Started with React",
+        content:
+          "React is a powerful JavaScript library for building modern user interfaces.",
+        author: users[0]._id,
+        views: 120,
+        likes: 35,
+      },
+      {
+        title: "Understanding Node.js",
+        content:
+          "Node.js allows developers to build fast and scalable backend applications using JavaScript.",
+        author: users[1]._id,
+        views: 98,
+        likes: 28,
+      },
+      {
+        title: "MongoDB for Beginners",
+        content:
+          "MongoDB is a popular NoSQL database that stores data in flexible JSON-like documents.",
+        author: users[0]._id,
+        views: 150,
+        likes: 42,
+      },
+    ]);
 
-    console.log("\nDemo Login:");
-    console.log("Email: navya@example.com");
-    console.log("Password: password123");
+    console.log("✅ Seed data inserted successfully");
 
-    process.exit();
+    await mongoose.connection.close();
+
+    process.exit(0);
   } catch (error) {
-    console.error(error);
+    console.error(
+      "❌ Seed error:",
+      error.message
+    );
+
     process.exit(1);
   }
 };

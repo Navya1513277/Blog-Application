@@ -1,33 +1,44 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+
 const User = require("../models/User");
 
-const createToken = (userId) => {
-  return jwt.sign(
-    { id: userId },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-};
+// =====================================
+// REGISTER
+// =====================================
 
-// POST /api/auth/register
-const register = async (req, res) => {
+const registerUser = async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const {
+      username,
+      email,
+      password,
+    } = req.body;
 
     if (!username || !email || !password) {
       return res.status(400).json({
-        message: "All fields are required",
+        success: false,
+        message:
+          "Username, email and password are required",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Password must be at least 6 characters",
       });
     }
 
     const existingUser = await User.findOne({
-      email,
+      email: email.toLowerCase(),
     });
 
     if (existingUser) {
       return res.status(409).json({
-        message: "Email already registered",
+        success: false,
+        message: "User already registered",
       });
     }
 
@@ -38,74 +49,195 @@ const register = async (req, res) => {
 
     const user = await User.create({
       username,
-      email,
+      email: email.toLowerCase(),
       password: hashedPassword,
     });
 
     res.status(201).json({
+      success: true,
       message: "Registration successful",
       user: {
         id: user._id,
         username: user.username,
         email: user.email,
+        bio: user.bio,
+        profileImage: user.profileImage,
       },
     });
   } catch (error) {
-    console.error(error);
+    console.error("Register error:", error);
 
     res.status(500).json({
-      message: "Server error",
+      success: false,
+      message: "Registration failed",
     });
   }
 };
 
-// POST /api/auth/login
-const login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
+// =====================================
+// LOGIN
+// =====================================
 
-    const user = await User.findOne({ email }).select(
-      "+password"
-    );
+const loginUser = async (req, res) => {
+  try {
+    const {
+      email,
+      password,
+    } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+    }
+
+    const user = await User.findOne({
+      email: email.toLowerCase(),
+    });
 
     if (!user) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        success: false,
+        message:
+          "Please register first, then login!",
       });
     }
 
-    const isPasswordCorrect =
-      await bcrypt.compare(password, user.password);
+    const passwordMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
 
-    if (!isPasswordCorrect) {
+    if (!passwordMatch) {
       return res.status(401).json({
+        success: false,
         message: "Invalid email or password",
       });
     }
 
-    const token = createToken(user._id);
-
-    res.json({
-      message: "Login successful",
-
-      token,
-
-      user: {
+    const token = jwt.sign(
+      {
         id: user._id,
         username: user.username,
         email: user.email,
       },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "7d",
+      }
+    );
+
+    res.json({
+      success: true,
+      message: `Welcome back, ${user.username}!`,
+      token,
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        bio: user.bio,
+        profileImage: user.profileImage,
+      },
     });
   } catch (error) {
-    console.error(error);
+    console.error("Login error:", error);
 
     res.status(500).json({
-      message: "Server error",
+      success: false,
+      message: "Login failed",
+    });
+  }
+};
+
+// =====================================
+// GET CURRENT USER
+// =====================================
+
+const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select(
+      "-password"
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      user,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to get profile",
+    });
+  }
+};
+
+// =====================================
+// UPDATE PROFILE
+// =====================================
+
+const updateProfile = async (req, res) => {
+  try {
+    const {
+      username,
+      bio,
+      profileImage,
+    } = req.body;
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (username !== undefined) {
+      user.username = username;
+    }
+
+    if (bio !== undefined) {
+      user.bio = bio;
+    }
+
+    if (profileImage !== undefined) {
+      user.profileImage = profileImage;
+    }
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Profile updated successfully",
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        bio: user.bio,
+        profileImage: user.profileImage,
+      },
+    });
+  } catch (error) {
+    console.error("Profile update error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to update profile",
     });
   }
 };
 
 module.exports = {
-  register,
-  login,
+  registerUser,
+  loginUser,
+  getProfile,
+  updateProfile,
 };

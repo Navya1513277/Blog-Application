@@ -1,18 +1,71 @@
 const express = require("express");
 
 const {
-  getBlogs,
   createBlog,
+  getAllBlogs,
+  getBlogById,
+  getMyBlogs,
+  updateBlog,
+  deleteBlog,
+  likeBlog,
+  viewBlog,
 } = require("../controllers/blogController");
 
-const protect = require("../middleware/authMiddleware");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// Public
-router.get("/", getBlogs);
+// =====================================
+// PUBLIC ROUTES
+// =====================================
 
-// Protected
-router.post("/", protect, createBlog);
+router.get("/", getAllBlogs);
+
+router.get("/:id", getBlogById);
+
+// =====================================
+// PROTECTED ROUTES
+// =====================================
+
+// Create
+router.post(
+  "/",
+  authMiddleware,
+  createBlog
+);
+
+// My blogs
+router.get(
+  "/user/my",
+  authMiddleware,
+  getMyBlogs
+);
+
+// Update
+router.put(
+  "/:id",
+  authMiddleware,
+  updateBlog
+);
+
+// Delete
+router.delete(
+  "/:id",
+  authMiddleware,
+  deleteBlog
+);
+
+// Like
+router.patch(
+  "/:id/like",
+  authMiddleware,
+  likeBlog
+);
+
+// View
+router.patch(
+  "/:id/view",
+  viewBlog
+);
 
 module.exports = router;

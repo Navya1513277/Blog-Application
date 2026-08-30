@@ -1,66 +1,62 @@
 import {
   BrowserRouter,
-  Routes,
-  Route,
   Navigate,
+  Route,
+  Routes,
 } from "react-router-dom";
-
-import Navbar from "./components/Navbar";
-import ProtectedRoute from "./components/ProtectedRoute";
-import DashboardLayout from "./layouts/DashboardLayout";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import CreateBlog from "./pages/CreateBlog";
+import EditBlog from "./pages/EditBlog";
+
+import DashboardLayout from "./layouts/DashboardLayout";
+
 import DashboardPosts from "./pages/DashboardPosts";
 import BlogOverview from "./pages/BlogOverview";
 import UserProfile from "./pages/UserProfile";
 
-function App() {
+import ProtectedRoute from "./components/ProtectedRoute";
+
+export default function App() {
   return (
     <BrowserRouter>
+
       <Routes>
 
-        {/* Public pages */}
+        {/* Public */}
         <Route
           path="/"
-          element={
-            <>
-              <Navbar />
-              <Home />
-            </>
-          }
+          element={<Home />}
         />
 
         <Route
           path="/login"
-          element={
-            <>
-              <Navbar />
-              <Login />
-            </>
-          }
+          element={<Login />}
         />
 
         <Route
           path="/register"
+          element={<Register />}
+        />
+
+        {/* Protected Create Blog */}
+        <Route
+          path="/create-blog"
           element={
-            <>
-              <Navbar />
-              <Register />
-            </>
+            <ProtectedRoute>
+              <CreateBlog />
+            </ProtectedRoute>
           }
         />
 
+        {/* Protected Edit Blog */}
         <Route
-          path="/create"
+          path="/edit-blog/:id"
           element={
             <ProtectedRoute>
-              <>
-                <Navbar />
-                <CreateBlog />
-              </>
+              <EditBlog />
             </ProtectedRoute>
           }
         />
@@ -74,6 +70,7 @@ function App() {
             </ProtectedRoute>
           }
         >
+          {/* /dashboard → My Blogs */}
           <Route
             index
             element={
@@ -100,9 +97,19 @@ function App() {
           />
         </Route>
 
+        {/* Fallback */}
+        <Route
+          path="*"
+          element={
+            <Navigate
+              to="/"
+              replace
+            />
+          }
+        />
+
       </Routes>
+
     </BrowserRouter>
   );
 }
-
-export default App;

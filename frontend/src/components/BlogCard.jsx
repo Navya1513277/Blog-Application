@@ -1,43 +1,150 @@
-import { Eye, Calendar, Heart } from "lucide-react";
+import {
+  Eye,
+  Heart,
+  UserCircle,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 
-function BlogCard({ blog }) {
+import {
+  getBlogs,
+  updateBlog,
+} from "../services/api";
+
+import { useState } from "react";
+
+export default function BlogCard({
+  blog,
+  onEdit,
+  onDelete,
+}) {
+  const [likes, setLikes] = useState(
+    blog.likes || 0
+  );
+
+  const handleLike = () => {
+    const newLikes = likes + 1;
+
+    setLikes(newLikes);
+
+    updateBlog(blog.id, {
+      likes: newLikes,
+    });
+  };
+
+  const date = new Date(blog.createdAt);
+
+  const formattedDate =
+    date.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+
+  const formattedTime =
+    date.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
   return (
-    <article className="group rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      
-      <div className="mb-4 h-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-600" />
+    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
 
-      <h3 className="mb-2 text-xl font-bold text-gray-900">
-        {blog.title}
-      </h3>
+      {blog.image ? (
+        <img
+          src={blog.image}
+          alt={blog.title}
+          className="h-52 w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-52 items-center justify-center bg-slate-100 text-slate-400">
+          No Image
+        </div>
+      )}
 
-      <p className="mb-5 line-clamp-3 text-sm leading-6 text-gray-600">
-        {blog.content}
-      </p>
+      <div className="p-5">
 
-      <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500">
-        <span className="flex items-center gap-1">
-          <Calendar size={15} />
-          {new Date(blog.createdAt).toLocaleDateString()}
-        </span>
+        <h2 className="line-clamp-2 text-xl font-bold text-slate-800">
+          {blog.title}
+        </h2>
 
-        <span className="flex items-center gap-1">
-          <Eye size={15} />
-          {blog.views || 0}
-        </span>
+        <p className="mt-3 line-clamp-3 whitespace-pre-line text-sm leading-6 text-slate-500">
+          {blog.content}
+        </p>
 
-        <span className="flex items-center gap-1">
-          <Heart size={15} />
-          {blog.likes || 0}
-        </span>
+        <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-blue-600">
+          <UserCircle size={17} />
+          by {blog.authorName}
+        </div>
+
+        <div className="mt-4 border-t border-slate-200 pt-4">
+
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
+
+            <span>
+              {formattedDate}
+            </span>
+
+            <span>
+              {formattedTime}
+            </span>
+
+          </div>
+
+          <div className="mt-3 flex items-center justify-between">
+
+            <div className="flex items-center gap-4 text-sm text-slate-500">
+
+              <span className="flex items-center gap-1">
+                <Eye size={17} />
+                {blog.views || 0}
+              </span>
+
+              <button
+                onClick={handleLike}
+                className="flex items-center gap-1 transition hover:text-red-500"
+              >
+                <Heart
+                  size={17}
+                  className={
+                    likes > (blog.likes || 0)
+                      ? "fill-red-500 text-red-500"
+                      : ""
+                  }
+                />
+                {likes}
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        {onEdit && onDelete && (
+          <div className="mt-5 flex gap-3">
+
+            <button
+              onClick={() => onEdit(blog.id)}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-purple-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-purple-700"
+            >
+              <Pencil size={16} />
+              Edit
+            </button>
+
+            <button
+              onClick={() => onDelete(blog)}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+            >
+              <Trash2 size={16} />
+              Delete
+            </button>
+
+          </div>
+        )}
+
       </div>
 
-      {blog.author && (
-        <p className="mt-4 border-t pt-3 text-xs text-gray-500">
-          By {blog.author.username}
-        </p>
-      )}
     </article>
   );
 }
-
-export default BlogCard;
